@@ -1,0 +1,163 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SysEscuela.VistaModelos"
+        x:Class="SysEscuela.Vistas.VentanaPrincipal"
+        x:DataType="vm:PrincipalVistaModelo"
+        Title="SysEscuela: registro de estudiantes"
+        Icon="/Recursos/icono.png"
+        Width="1120" Height="740" MinWidth="980" MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:Campo">
+      <StackPanel Spacing="4">
+        <TextBlock Text="{Binding Etiqueta}" FontSize="13" FontWeight="SemiBold" />
+        <TextBox Text="{Binding Valor}" MaxLength="{Binding Maximo}"
+                 Classes.error="{Binding TieneError}"
+                 AutomationProperties.Name="{Binding Etiqueta}"
+                 AutomationProperties.HelpText="{Binding Error}" />
+        <TextBlock Text="{Binding Error}" IsVisible="{Binding TieneError}" FontSize="13"
+                   Foreground="{StaticResource Rojo}" TextWrapping="Wrap" />
+      </StackPanel>
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <Panel>
+    <Grid ColumnDefinitions="*,340" IsEnabled="{Binding !HayDialogo}">
+
+      <!-- La lista -->
+      <Grid RowDefinitions="Auto,Auto,*" Margin="28,24,24,24" RowSpacing="16">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="2">
+            <TextBlock Classes="titulo" FontSize="24" Text="Registro de estudiantes" />
+            <TextBlock Classes="suave" Text="{Binding Cuenta}" AutomationProperties.LiveSetting="Polite" />
+          </StackPanel>
+          <Button Grid.Column="1" Name="BotonInforme" Content="Generar informe PDF" VerticalAlignment="Center"
+                  IsVisible="{Binding HayAlumnos}" Click="GenerarInforme" />
+        </Grid>
+
+        <TextBox Grid.Row="1" Name="CampoBusqueda" Text="{Binding Busqueda}"
+                 PlaceholderText="Buscar por nombre, teléfono, dirección…"
+                 AutomationProperties.Name="Buscar alumnos" IsVisible="{Binding HayAlumnos}" />
+
+        <Border Grid.Row="2" Background="{StaticResource Papel}" CornerRadius="4" Name="Hoja" ClipToBounds="True"
+                BorderBrush="{StaticResource Linea}" BorderThickness="1">
+          <Grid RowDefinitions="Auto,*">
+            <Border BorderBrush="{StaticResource Linea}" BorderThickness="0,0,0,1" Height="40"
+                    IsVisible="{Binding HayAlumnos}">
+              <Grid ColumnDefinitions="52,1.25*,56,120,*">
+                <TextBlock Classes="cabecera" Text="N.º" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="cabecera" Text="Apellidos y nombres" Margin="14,0,8,0" />
+                <TextBlock Grid.Column="2" Classes="cabecera" Text="Edad" />
+                <TextBlock Grid.Column="3" Classes="cabecera" Text="Teléfono" />
+                <TextBlock Grid.Column="4" Classes="cabecera" Text="Email" />
+              </Grid>
+            </Border>
+
+            <ListBox Grid.Row="1" Name="Lista" Classes="cuaderno" ItemsSource="{Binding Renglones}"
+                     SelectedItem="{Binding Seleccion}" AutomationProperties.Name="Alumnos">
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="vm:Renglon">
+                  <Grid ColumnDefinitions="52,1.25*,56,120,*" Background="Transparent">
+                    <TextBlock Classes="suave" Text="{Binding Numero}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Alumno.NombreDeLista}" FontWeight="SemiBold"
+                               Margin="14,0,8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="2" Text="{Binding Alumno.Edad}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="3" Text="{Binding Alumno.Telefono}" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                    <TextBlock Grid.Column="4" Text="{Binding Alumno.Email}" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem" x:DataType="vm:Renglon">
+                  <Setter Property="AutomationProperties.Name" Value="{Binding Alumno.NombreDeLista}" />
+                </Style>
+              </ListBox.Styles>
+            </ListBox>
+
+            <!-- El margen rojo del cuaderno -->
+            <Rectangle Grid.RowSpan="2" Width="1.5" Fill="{StaticResource Margen}" HorizontalAlignment="Left"
+                       Margin="52,0,0,0" IsHitTestVisible="False" />
+
+            <StackPanel Grid.RowSpan="2" IsVisible="{Binding SinAlumnos}" Spacing="10" MaxWidth="380"
+                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="76,0,24,0">
+              <TextBlock Classes="titulo" Text="La lista está vacía" />
+              <TextBlock TextWrapping="Wrap" Classes="suave"
+                         Text="Llena el formulario para registrar al primer alumno, o prueba el programa con personas inventadas." />
+              <Button Name="BotonEjemplo" Content="Cargar alumnos de ejemplo" Command="{Binding CargarEjemploCommand}" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" IsVisible="{Binding SinResultados}" Spacing="10"
+                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="76,0,24,0">
+              <TextBlock Classes="titulo" Text="Ningún alumno coincide" />
+              <Button Content="Quitar la búsqueda" Command="{Binding QuitarBusquedaCommand}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <!-- El formulario -->
+      <Border Grid.Column="1" Background="{StaticResource Papel}" BorderBrush="{StaticResource Linea}" BorderThickness="1,0,0,0">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <TextBlock Classes="titulo" Text="{Binding TituloFormulario}" Margin="24,28,24,14" />
+
+          <ScrollViewer Grid.Row="1" Name="Formulario">
+            <StackPanel Spacing="12" Margin="24,2,24,12">
+              <ContentControl Content="{Binding Nombre}" />
+              <ContentControl Content="{Binding Apellido}" />
+              <Grid ColumnDefinitions="84,12,*">
+                <ContentControl Content="{Binding Edad}" />
+                <ContentControl Grid.Column="2" Content="{Binding Telefono}" />
+              </Grid>
+              <ContentControl Content="{Binding Email}" />
+              <ContentControl Content="{Binding Direccion}" />
+              <ContentControl Content="{Binding Observaciones}" />
+            </StackPanel>
+          </ScrollViewer>
+
+          <StackPanel Grid.Row="2" Margin="24,8,24,24" Spacing="10">
+            <TextBlock Name="Aviso" Text="{Binding Mensaje}" TextWrapping="Wrap" MinHeight="20"
+                       Classes.mal="{Binding MensajeEsError}"
+                       AutomationProperties.LiveSetting="Polite">
+              <TextBlock.Styles>
+                <Style Selector="TextBlock">
+                  <Setter Property="Foreground" Value="{StaticResource Azul}" />
+                </Style>
+                <Style Selector="TextBlock.mal">
+                  <Setter Property="Foreground" Value="{StaticResource Rojo}" />
+                </Style>
+              </TextBlock.Styles>
+            </TextBlock>
+            <Grid ColumnDefinitions="*,10,Auto">
+              <Button Name="BotonGuardar" Classes="principal" Content="{Binding TextoGuardar}" IsDefault="True"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                      Command="{Binding GuardarCommand}" />
+              <Button Name="BotonCancelar" Grid.Column="2" Content="{Binding TextoCancelar}" IsCancel="True"
+                      Command="{Binding NuevoCommand}" />
+            </Grid>
+            <Button Name="BotonEliminar" Classes="peligro" Content="Eliminar alumno" IsVisible="{Binding Editando}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Command="{Binding EliminarCommand}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- Las preguntas -->
+    <Border Name="Velo" Background="#8C1B253B" IsVisible="{Binding HayDialogo}">
+      <Border Background="{StaticResource Papel}" CornerRadius="10" Padding="26,24" MaxWidth="420"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="12" DataContext="{Binding Dialogo}" x:DataType="vm:Dialogo">
+          <TextBlock Classes="titulo" Text="{Binding Titulo}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Texto}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Name="DialogoCancelar" Content="{Binding TextoCancelar}" Command="{Binding Cancelar}" IsCancel="True" />
+            <Button Name="DialogoAceptar" Classes="peligro lleno" Content="{Binding TextoAceptar}" Command="{Binding Aceptar}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Panel>
+</Window>

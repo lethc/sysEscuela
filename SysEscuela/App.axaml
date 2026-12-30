@@ -1,0 +1,132 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SysEscuela.App"
+             Name="SysEscuela"
+             RequestedThemeVariant="Light">
+
+  <Application.Resources>
+    <!-- Una hoja de cuaderno: papel, renglones celestes, margen rojo y tinta azul -->
+    <SolidColorBrush x:Key="Tinta" Color="#1B253B" />
+    <SolidColorBrush x:Key="TintaSuave" Color="#55607A" />
+    <SolidColorBrush x:Key="Azul" Color="#2348A8" />
+    <SolidColorBrush x:Key="AzulOscuro" Color="#1A3782" />
+    <SolidColorBrush x:Key="AzulClaro" Color="#E3EBFB" />
+    <SolidColorBrush x:Key="Rojo" Color="#C0303C" />
+    <SolidColorBrush x:Key="RojoOscuro" Color="#98222D" />
+    <SolidColorBrush x:Key="Margen" Color="#E58A92" />
+    <SolidColorBrush x:Key="Linea" Color="#C3D3EC" />
+    <SolidColorBrush x:Key="Borde" Color="#7D8AA6" />
+    <SolidColorBrush x:Key="Papel" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Mesa" Color="#EDF1F8" />
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#2348A8" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{StaticResource Mesa}" />
+      <Setter Property="Foreground" Value="{StaticResource Tinta}" />
+      <Setter Property="FontSize" Value="14" />
+    </Style>
+
+    <Style Selector="Button">
+      <Setter Property="Padding" Value="16,9" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource Azul}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Borde}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AzulClaro}" />
+      <Setter Property="Foreground" Value="{StaticResource AzulOscuro}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Azul}" />
+    </Style>
+
+    <Style Selector="Button.principal">
+      <Setter Property="Background" Value="{StaticResource Azul}" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="BorderBrush" Value="{StaticResource Azul}" />
+    </Style>
+    <Style Selector="Button.principal:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AzulOscuro}" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="BorderBrush" Value="{StaticResource AzulOscuro}" />
+    </Style>
+
+    <Style Selector="Button.peligro">
+      <Setter Property="Foreground" Value="{StaticResource Rojo}" />
+    </Style>
+    <Style Selector="Button.peligro:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#FBE9EA" />
+      <Setter Property="Foreground" Value="{StaticResource RojoOscuro}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Rojo}" />
+    </Style>
+    <Style Selector="Button.peligro.lleno">
+      <Setter Property="Background" Value="{StaticResource Rojo}" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="BorderBrush" Value="{StaticResource Rojo}" />
+    </Style>
+    <Style Selector="Button.peligro.lleno:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource RojoOscuro}" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="BorderBrush" Value="{StaticResource RojoOscuro}" />
+    </Style>
+
+    <Style Selector="TextBox">
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="BorderBrush" Value="{StaticResource Borde}" />
+      <Setter Property="PlaceholderForeground" Value="{StaticResource TintaSuave}" />
+    </Style>
+    <Style Selector="TextBox /template/ TextBlock">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="TextBox.error">
+      <Setter Property="BorderBrush" Value="{StaticResource Rojo}" />
+    </Style>
+    <Style Selector="TextBox.error:focus /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="{StaticResource Rojo}" />
+    </Style>
+
+    <Style Selector="TextBlock.titulo">
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="TextBlock.suave">
+      <Setter Property="Foreground" Value="{StaticResource TintaSuave}" />
+    </Style>
+    <Style Selector="TextBlock.cabecera">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource TintaSuave}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Los renglones de la lista -->
+    <Style Selector="ListBox.cuaderno">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="ListBox.cuaderno > ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinHeight" Value="44" />
+      <Setter Property="BorderBrush" Value="{StaticResource Linea}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="ListBox.cuaderno > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#F3F7FD" />
+    </Style>
+    <Style Selector="ListBox.cuaderno > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AzulClaro}" />
+      <Setter Property="Foreground" Value="{StaticResource Tinta}" />
+    </Style>
+  </Application.Styles>
+</Application>
